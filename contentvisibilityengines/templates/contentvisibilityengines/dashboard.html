@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content & Visibility Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #7c3aed; --bg: #f3f4f6; --card: #ffffff; --text: #1f2937; --border: #e5e7eb; --secondary: #10b981; --accent: #f59e0b; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; margin: 0; }
+        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; max-width: 1400px; margin: 0 auto; }
+        .card { background: var(--card); padding: 1.5rem; border-radius: 1rem; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        h1, h2, h3 { margin-top: 0; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.85rem; color: #4b5563; }
+        input, textarea, select { width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; font-family: inherit; box-sizing: border-box; }
+        .btn { background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; width: 100%; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .post-item { border-bottom: 1px solid var(--border); padding: 1.5rem 0; }
+        .post-item:last-child { border-bottom: none; }
+        .post-platform { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; }
+        .asset-type { font-size: 0.75rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; }
+        .video-type { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+        .post-content { margin: 0.75rem 0; white-space: pre-wrap; font-size: 0.95rem; line-height: 1.5; color: #374151; }
+        .status-badge { display: inline-block; padding: 0.25rem 0.6rem; font-size: 0.7rem; border-radius: 9999px; background: #e0e7ff; color: #3730a3; font-weight: 600; }
+        .section-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 2px solid var(--bg); padding-bottom: 0.5rem; }
+        .asset-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 1024px) {
+            .asset-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Content & Visibility Engine</h1>
+        <p style="color: #6b7280; font-size: 1.1rem;">AI-Video, Multimodal Assets & Social Media Orchestration</p>
+    </div>
+
+    <div class="grid">
+        <!-- Input Section -->
+        <div>
+            <div class="card">
+                <div class="section-header">
+                    <span style="font-size: 1.5rem;">💡</span>
+                    <h2>New Content Strategy</h2>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <label>Main Topic / Theme</label>
+                    {{ form.topic }}
+                    
+                    <label>Keywords (for SEO & Context)</label>
+                    {{ form.keywords }}
+                    
+                    <label>Target Audience</label>
+                    {{ form.target_audience }}
+
+                    <label>Brand Voice / Tone</label>
+                    {{ form.brand_voice }}
+                    
+                    <button type="submit" class="btn">Generate Multimodal Suite 🚀</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Strategy History</h3>
+                {% for topic in topics|slice:":5" %}
+                <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 600;">{{ topic.topic }}</div>
+                        <div style="font-size: 0.75rem; color: #6b7280;">{{ topic.created_at|date:"M d, Y" }}</div>
+                    </div>
+                    <span class="status-badge">{{ topic.status }}</span>
+                </div>
+                {% empty %}
+                <p style="font-size: 0.85rem; color: #9ca3af;">No history yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div>
+            <!-- AI Video Section -->
+            <div class="card">
+                <div class="section-header">
+                    <span style="font-size: 1.5rem;">🎬</span>
+                    <h2>AI-Video Prompts (Runway/Pictory)</h2>
+                </div>
+                <div class="asset-grid">
+                    {% for video in videos %}
+                    <div style="border: 1px solid var(--border); padding: 1rem; border-radius: 0.5rem; background: #fffbeb;">
+                        <div class="video-type">Cinematic Video Prompt</div>
+                        <p class="post-content" style="font-style: italic;">"{{ video.video_prompt }}"</p>
+                        <div style="font-size: 0.75rem; color: var(--accent); font-weight: 600;">Status: {{ video.status }}</div>
+                        <a href="{{ video.video_url }}" target="_blank" style="display: inline-block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--primary); font-weight: 600;">Preview Video Placeholder →</a>
+                    </div>
+                    {% empty %}
+                    <p style="color: #6b7280; font-size: 0.9rem;">No videos generated yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Multimodal Assets Section -->
+            <div class="card">
+                <div class="section-header">
+                    <span style="font-size: 1.5rem;">🎨</span>
+                    <h2>Multimodal Assets (GPT-4 / DALL-E)</h2>
+                </div>
+                <div class="asset-grid">
+                    {% for asset in assets %}
+                    <div style="border: 1px solid var(--border); padding: 1rem; border-radius: 0.5rem; {% if asset.asset_type == 'BlogPost' %}grid-column: span 2;{% endif %}">
+                        <span class="asset-type">{{ asset.get_asset_type_display }}</span>
+                        <div class="post-content">{{ asset.content|truncatewords:50 }}{% if asset.asset_type == 'BlogPost' %}...{% endif %}</div>
+                        <button style="font-size: 0.75rem; background: none; border: 1px solid #d1d5db; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer;">Copy to Clipboard</button>
+                    </div>
+                    {% empty %}
+                    <p style="color: #6b7280; font-size: 0.9rem;">No assets generated yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Social Media Posts Section -->
+            <div class="card">
+                <div class="section-header">
+                    <span style="font-size: 1.5rem;">📱</span>
+                    <h2>Social Media Posts & Automated Scheduling</h2>
+                </div>
+                {% for post in posts %}
+                <div class="post-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span class="post-platform">{{ post.platform }}</span>
+                            <span class="status-badge" style="margin-left: 0.5rem; {% if post.status == 'Scheduled' %}background: #fef3c7; color: #92400e;{% elif post.status == 'Published' %}background: #dcfce7; color: #166534;{% endif %}">
+                                {{ post.status }}
+                            </span>
+                        </div>
+                        <span style="font-size: 0.75rem; color: #6b7280;">{{ post.created_at|timesince }} ago</span>
+                    </div>
+                    <div class="post-content">{{ post.content_text }}</div>
+                    
+                    {% if post.status == 'Published' %}
+                    <div style="background: #f3f4f6; padding: 0.5rem 1rem; border-radius: 0.5rem; display: flex; gap: 1.5rem; margin-bottom: 1rem; font-size: 0.85rem;">
+                        <span>❤️ <strong>{{ post.likes }}</strong></span>
+                        <span>🔄 <strong>{{ post.shares }}</strong></span>
+                        <span>💬 <strong>{{ post.mentions }}</strong></span>
+                    </div>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        {% if post.status == 'Draft' or post.status == 'Review' %}
+                        <form action="{% url 'schedule_post' post.id %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="padding: 0.4rem 1rem; background: var(--secondary); color: white; border: none; border-radius: 0.4rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;">Schedule Now</button>
+                        </form>
+                        {% endif %}
+                        
+                        {% if post.status == 'Scheduled' %}
+                        <a href="{% url 'simulate_performance_update' post.id %}" style="text-decoration: none; padding: 0.4rem 1rem; background: var(--primary); color: white; border: none; border-radius: 0.4rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;">Simulate Publish & Analytics</a>
+                        {% endif %}
+                        
+                        <button style="padding: 0.4rem 1rem; border: 1px solid #d1d5db; background: transparent; color: #4b5563; border-radius: 0.4rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;">Edit</button>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: #6b7280; text-align: center; margin-top: 2rem;">Start by submitting a strategy!</p>
+                {% endfor %}
+            </div>
+
+            <!-- Performance Feedback Section -->
+            <div class="card" style="border-top: 4px solid var(--secondary);">
+                <div class="section-header">
+                    <span style="font-size: 1.5rem;">📊</span>
+                    <h2>AI Performance Feedback Loop</h2>
+                </div>
+                <div class="asset-grid">
+                    {% for metric in metrics %}
+                    <div style="border: 1px solid var(--border); padding: 1rem; border-radius: 0.5rem; background: #f0fdf4;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span class="asset-type">{{ metric.platform }} Performance</span>
+                            <span style="font-size: 0.75rem; color: #6b7280;">{{ metric.measured_at|date:"M d" }}</span>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 0.75rem;">
+                            <div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Engagement Rate</div>
+                                <div style="font-weight: 700; color: var(--secondary); font-size: 1.2rem;">{{ metric.engagement_rate }}%</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.75rem; color: #6b7280;">Sentiment Score</div>
+                                <div style="font-weight: 700; color: var(--primary); font-size: 1.2rem;">{{ metric.sentiment_score }}</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.85rem; color: #374151; font-style: italic; border-top: 1px dashed #d1d5db; pt-2; margin-top: 0.5rem; padding-top: 0.5rem;">
+                            <strong>AI Recommendation:</strong><br>
+                            {{ metric.ai_recommendation }}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p style="color: #6b7280; font-size: 0.9rem;">No performance data analyzed yet. Publish some posts to see AI insights!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- GEO & AI SEO Section -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <!-- GEO Analysis -->
+                <div class="card">
+                    <div class="section-header">
+                        <span style="font-size: 1.5rem;">🔍</span>
+                        <h2>GEO (AI Retrievability)</h2>
+                    </div>
+                    {% for geo in geo_analyses %}
+                    <div style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 700; color: #4338ca;">Score: {{ geo.retrievability_score }}/100</span>
+                            <span style="font-size: 0.75rem; color: #6b7280;">{{ geo.topic.topic }}</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: #374151; background: #f9fafb; padding: 0.75rem; border-radius: 0.5rem; border-left: 4px solid #4338ca;">
+                            <strong>Citation Snippet:</strong><br>
+                            {{ geo.citation_snippet }}
+                        </div>
+                        <details style="margin-top: 0.5rem; font-size: 0.75rem; color: #6b7280;">
+                            <summary>View Structured Data (JSON-LD)</summary>
+                            <pre style="background: #1f2937; color: #f9fafb; padding: 0.5rem; border-radius: 0.4rem; overflow-x: auto;">{{ geo.structured_data_markup }}</pre>
+                        </details>
+                    </div>
+                    {% empty %}
+                    <p style="color: #6b7280; font-size: 0.9rem;">No GEO data yet.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- AI SEO Strategy -->
+                <div class="card">
+                    <div class="section-header">
+                        <span style="font-size: 1.5rem;">📈</span>
+                        <h2>AI SEO Strategy</h2>
+                    </div>
+                    {% for seo in seo_strategies %}
+                    <div style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                        <div style="font-weight: 700; color: #059669; font-size: 0.8rem; text-transform: uppercase;">{{ seo.intent_type }}</div>
+                        <div style="margin: 0.5rem 0; font-size: 0.9rem;">
+                            <strong>Trending:</strong> {{ seo.trending_keywords }}
+                        </div>
+                        <div style="font-size: 0.85rem; color: #374151; background: #ecfdf5; padding: 0.75rem; border-radius: 0.5rem;">
+                            <strong>Tips:</strong> {{ seo.optimization_tips }}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p style="color: #6b7280; font-size: 0.9rem;">No SEO strategy yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

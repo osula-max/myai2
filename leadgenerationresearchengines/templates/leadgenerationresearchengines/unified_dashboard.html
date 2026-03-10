@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Operations Unified Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #2563eb; --secondary: #7c3aed; --accent: #10b981; --warning: #f59e0b;
+            --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; 
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 280px; background: #0f172a; color: white; padding: 2rem 1.5rem; position: fixed; height: 100vh; box-sizing: border-box; }
+        .sidebar h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 2.5rem; color: #38bdf8; letter-spacing: -0.025em; }
+        .nav-item { padding: 0.85rem 1.25rem; border-radius: 0.75rem; margin-bottom: 0.6rem; cursor: pointer; transition: 0.2s; font-weight: 500; display: flex; align-items: center; gap: 0.75rem; }
+        .nav-item:hover { background: #1e293b; }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .main-content { margin-left: 280px; padding: 2.5rem; width: calc(100% - 280px); box-sizing: border-box; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+        
+        .card { background: var(--card); border-radius: 1.25rem; padding: 1.5rem; border: 1px solid var(--border); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .col-4 { grid-column: span 4; }
+        .col-6 { grid-column: span 6; }
+        .col-8 { grid-column: span 8; }
+        .col-12 { grid-column: span 12; }
+        
+        h3 { margin-top: 0; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; }
+        .stats-badge { background: #eff6ff; color: var(--primary); padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 700; }
+        
+        .btn { padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; font-family: inherit; }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-secondary { background: var(--secondary); color: white; width: 100%; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        label { display: block; font-size: 0.8rem; font-weight: 700; color: #64748b; margin-bottom: 0.4rem; text-transform: uppercase; }
+        input, textarea, select { width: 100%; padding: 0.75rem; margin-bottom: 1.25rem; border: 1px solid var(--border); border-radius: 0.75rem; font-family: inherit; box-sizing: border-box; font-size: 0.95rem; }
+        
+        .list-item { border-bottom: 1px solid var(--border); padding: 1rem 0; display: flex; justify-content: space-between; align-items: center; }
+        .list-item:last-child { border-bottom: none; }
+        .status-tag { font-size: 0.7rem; padding: 0.3rem 0.6rem; border-radius: 999px; font-weight: 700; text-transform: uppercase; }
+        
+        .metric-card { border: 1px solid var(--border); padding: 1rem; border-radius: 1rem; background: #f8fafc; }
+        .metric-val { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+        .metric-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>AI Ops Central</h2>
+        <div class="nav-item active"><span>🏠</span> Command Center</div>
+        <div class="nav-item"><span>🔍</span> Lead Generation</div>
+        <div class="nav-item"><span>📞</span> Voice AI Agents</div>
+        <div class="nav-item"><span>✍️</span> Content Factory</div>
+        <div class="nav-item"><span>📊</span> Analytics</div>
+        <div class="nav-item" style="margin-top: auto; color: #64748b;"><span>⚙️</span> Settings</div>
+    </div>
+
+    <div class="main-content">
+        <header style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 style="margin:0; font-size: 2rem; font-weight: 800; letter-spacing: -0.025em;">Growth Command Center</h1>
+                <p style="color: #64748b; margin:0.25rem 0 0; font-size: 1.1rem;">Unified AI Operations Interface</p>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <div class="stats-badge">Matches: {{ match_count }}</div>
+                <div class="stats-badge" style="background: #ecfdf5; color: #059669;">Leads: {{ total_leads }}</div>
+            </div>
+        </header>
+
+        <!-- System Architecture Note -->
+        <div class="card col-12" style="background: #fff7ed; border: 1px solid #ffedd5; margin-bottom: 2rem;">
+            <h3 style="color: #c2410c; margin-bottom: 0.75rem;">🔄 How the AI Growth Engine Operates</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; font-size: 0.9rem; line-height: 1.5; color: #7c2d12;">
+                <div>
+                    <strong style="color: #9a3412;">1. Attraction (Content Engine)</strong><br>
+                    AI generates multimodal content strategies, including social posts, video prompts, and GEO/SEO optimizations to attract high-intent candidates and leads.
+                </div>
+                <div>
+                    <strong style="color: #9a3412;">2. Processing (Lead Gen Engine)</strong><br>
+                    Incoming CVs are automatically parsed for skills. Matches are instantly converted into <strong>Active Leads</strong> and pushed to the voice bot queue for outreach.
+                </div>
+                <div>
+                    <strong style="color: #9a3412;">3. Conversion (Voice Bot Engine)</strong><br>
+                    Automated Voice AI agents initiate calls, conduct initial interviews, and schedule appointments directly into the calendar, closing the loop.
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background: #dcfce7; color: #166534; padding: 1.25rem; border-radius: 1rem; margin-bottom: 2rem; border: 1px solid #bbf7d0; font-weight: 500;">
+                    ✨ {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="dashboard-grid">
+            
+            <!-- COLUMN 1: INPUTS -->
+            <div class="col-4">
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <h3><span>🔍</span> Talent Sourcing</h3>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <label>Upload CV (PDF/DOCX)</label>
+                        {{ cv_form.cv_file }}
+                        <label>Candidate Name</label>
+                        {{ cv_form.name }}
+                        <label>Email Address</label>
+                        {{ cv_form.email }}
+                        <button type="submit" class="btn btn-primary">Process & Research Lead</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3><span>✍️</span> Content Factory</h3>
+                    <form method="post">
+                        {% csrf_token %}
+                        <label>Strategy Topic</label>
+                        {{ content_form.topic }}
+                        <label>Keywords</label>
+                        {{ content_form.keywords }}
+                        <label>Target Audience</label>
+                        {{ content_form.target_audience }}
+                        <label>Brand Voice</label>
+                        {{ content_form.brand_voice }}
+                        <button type="submit" class="btn btn-secondary">Generate Multimodal Suite</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: OPERATIONS -->
+            <div class="col-8">
+                <div class="dashboard-grid" style="gap: 1.5rem;">
+                    <!-- VOICE BOT & LEAD STATUS -->
+                    <div class="col-6 card">
+                        <h3><span>📞</span> Active Outreach Queue</h3>
+                        {% for lead in active_leads %}
+                        <div class="list-item">
+                            <div>
+                                <div style="font-weight: 600;">{{ lead.name }}</div>
+                                <div style="font-size: 0.75rem; color: #64748b;">{{ lead.candidate.extracted_skills|default:"New Lead" }}</div>
+                            </div>
+                            <span class="status-tag" style="background: #fef3c7; color: #92400e;">{{ lead.status }}</span>
+                        </div>
+                        {% empty %}
+                        <p style="color: #64748b; font-size: 0.875rem; text-align: center; margin: 2rem 0;">No active outreach.</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- CALL SUMMARIES -->
+                    <div class="col-6 card">
+                        <h3><span>🎙️</span> AI Call Summaries & Transcripts</h3>
+                        {% for call in recent_calls %}
+                        <div class="list-item" style="display: block;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <span style="font-weight: 700; font-size: 0.85rem;">{{ call.lead.name }}</span>
+                                <span style="font-size: 0.7rem; color: #64748b;">{{ call.duration }}s</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: #475569; background: #f1f5f9; padding: 0.5rem; border-radius: 0.4rem; border-left: 3px solid var(--primary);">
+                                <strong>Summary:</strong> {{ call.summary|truncatechars:120 }}
+                            </div>
+                            
+                            <!-- Full Transcript Viewer -->
+                            <details style="margin-top: 0.5rem;">
+                                <summary style="font-size: 0.75rem; color: var(--primary); cursor: pointer; font-weight: 600;">View Full 60s Interview Transcript</summary>
+                                <div style="font-size: 0.8rem; line-height: 1.6; background: #1e293b; color: #cbd5e1; padding: 1rem; border-radius: 0.5rem; margin-top: 0.5rem; max-height: 200px; overflow-y: auto; font-family: monospace;">
+                                    {{ call.transcript|linebreaksbr }}
+                                </div>
+                                <div style="margin-top: 0.5rem;">
+                                    <audio controls src="{{ call.recording_url }}" style="width: 100%; height: 35px;">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                            </details>
+                        </div>
+                        {% empty %}
+                        <p style="color: #64748b; font-size: 0.875rem; text-align: center; margin: 2rem 0;">No logs yet.</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- CONTENT PIPELINE -->
+                    <div class="col-12 card">
+                        <h3><span>📱</span> Content & Visibility Pipeline</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                            <!-- Posts -->
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                                {% for post in generated_posts|slice:":4" %}
+                                <div style="background: #f8fafc; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid var(--border);">
+                                    <div style="font-size: 0.6rem; font-weight: 800; color: var(--secondary); text-transform: uppercase;">{{ post.platform }}</div>
+                                    <p style="font-size: 0.75rem; margin: 0.25rem 0; color: #334155;">{{ post.content_text|truncatechars:80 }}</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <!-- AI Video Suite -->
+                            <div style="background: #0f172a; padding: 1rem; border-radius: 1rem; color: white;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: #38bdf8; margin-bottom: 0.75rem; display: flex; justify-content: space-between;">
+                                    <span>AI VIDEO PREVIEW</span>
+                                    <span style="color: var(--accent);">PROMPT READY</span>
+                                </div>
+                                {% for video in generated_videos|slice:":1" %}
+                                <video width="100%" height="auto" controls style="border-radius: 0.5rem; background: #000; border: 1px solid #334155;">
+                                    <source src="{{ video.video_url }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <p style="font-size: 0.7rem; color: #94a3b8; margin-top: 0.5rem; font-style: italic;">"{{ video.video_prompt|truncatechars:100 }}"</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI INSIGHTS & OPTIMIZATION -->
+                    <div class="col-12 card" style="background: #0f172a; color: white; border: none;">
+                        <h3 style="color: #38bdf8;"><span>⚡</span> AI Growth & SEO Optimization</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                            <!-- GEO -->
+                            <div style="background: #1e293b; padding: 1.25rem; border-radius: 1rem;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.75rem;">LLM Retrievability (GEO)</div>
+                                {% for geo in geo_analyses|slice:":1" %}
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #38bdf8;">{{ geo.retrievability_score }}%</div>
+                                <div style="font-size: 0.85rem; color: #cbd5e1; margin-top: 0.5rem;">"{{ geo.citation_snippet|truncatechars:120 }}"</div>
+                                {% endfor %}
+                            </div>
+                            <!-- AI SEO -->
+                            <div style="background: #1e293b; padding: 1.25rem; border-radius: 1rem;">
+                                <div style="font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.75rem;">AI Search Strategy</div>
+                                {% for seo in seo_strategies|slice:":1" %}
+                                <div style="font-size: 1rem; font-weight: 700; color: #10b981;">{{ seo.intent_type }}</div>
+                                <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.5rem;">Trending: {{ seo.trending_keywords|truncatechars:80 }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PERFORMANCE FEEDBACK -->
+                    <div class="col-12 card">
+                        <h3><span>📊</span> Closed-Loop Performance Feedback</h3>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                            {% for metric in performance_metrics %}
+                            <div class="metric-card">
+                                <div class="metric-label">{{ metric.platform }} Engagement</div>
+                                <div class="metric-val">{{ metric.engagement_rate }}%</div>
+                                <div style="font-size: 0.65rem; color: #059669; margin-top: 0.25rem; font-weight: 600;">Sentiment: {{ metric.sentiment_score }}</div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12" style="text-align: center; color: #64748b; font-size: 0.875rem;">Waiting for performance data...</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

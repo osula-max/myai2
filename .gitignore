@@ -1,0 +1,16 @@
+*.py[cod]
+__pycache__/
+*.so
+db.sqlite3
+.db.sqlite3.uclist
+db.sqlite3-journal
+myworld/
+.env
+.venv
+env/
+venv/
+ENV/
+*.log
+.vscode/
+.idea/
+*.DS_Store

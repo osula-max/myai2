@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Lead & Voice Bot Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --info: #3b82f6;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 2rem; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .card { background: var(--card-bg); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .full-width { grid-column: 1 / -1; }
+        
+        h1, h2 { margin-top: 0; font-weight: 700; letter-spacing: -0.025em; }
+        .stats-badge { background: #dbeafe; color: var(--primary); padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; display: inline-block; margin-bottom: 1rem; }
+        
+        .alert { padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem; }
+        .alert-success { background: #dcfce7; color: #166534; }
+        
+        .list-item { border-bottom: 1px solid var(--border); padding: 1rem 0; display: flex; justify-content: space-between; align-items: center; }
+        .list-item:last-child { border-bottom: none; }
+        
+        .status-tag { font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 600; text-transform: uppercase; }
+        .status-calling { background: #fef3c7; color: #92400e; }
+        .status-scheduled { background: #dcfce7; color: #166534; }
+        .status-new { background: #f1f5f9; color: #475569; }
+
+        .activity-feed { font-size: 0.875rem; color: var(--text-muted); }
+        .activity-time { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+        .activity-content { color: var(--text-main); font-weight: 500; }
+        
+        .btn { background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; width: 100%; }
+        input[type="file"], input[type="text"], input[type="email"] { width: 100%; padding: 0.5rem; margin: 0.5rem 0 1rem; border: 1px solid var(--border); border-radius: 0.4rem; }
+    </style>
+</head>
+<body>
+
+    <div class="grid">
+        <div class="full-width" style="text-align: center; margin-bottom: 1rem;">
+            <h1>Voice Bot & Lead Generation Dashboard</h1>
+            <p style="color: var(--text-muted);">Real-time monitoring of CV matching and AI Voice Bot activities</p>
+        </div>
+
+        <!-- Section 1: CV Upload -->
+        <div class="card">
+            <h2>Upload & Match CV</h2>
+            <div class="stats-badge">Total Database Matches: {{ match_count }}</div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn">Analyze & Trigger Bot</button>
+            </form>
+        </div>
+
+        <!-- Section 2: Active Leads / Queue -->
+        <div class="card">
+            <h2>Outbound Queue</h2>
+            <div class="lead-list">
+                {% for lead in active_leads %}
+                <div class="list-item">
+                    <div>
+                        <div style="font-weight: 600;">{{ lead.name }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ lead.email }}</div>
+                    </div>
+                    <span class="status-tag status-{{ lead.status|lower }}">{{ lead.status }}</span>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-size: 0.875rem;">No active leads in queue.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Section 3: Voice Bot Activity Feed -->
+        <div class="card">
+            <h2>Voice Bot Activity</h2>
+            <div class="activity-feed">
+                {% for activity in recent_activities %}
+                <div class="list-item" style="display: block;">
+                    <div class="activity-time">{{ activity.created_at|timesince }} ago</div>
+                    <div class="activity-content">
+                        Call with <strong>{{ activity.lead.name }}</strong>
+                    </div>
+                    {% if activity.summary %}
+                    <div style="font-size: 0.8rem; background: #f0f9ff; padding: 0.75rem; border-radius: 8px; margin-top: 0.5rem; color: #0c4a6e; border-left: 4px solid var(--primary); line-height: 1.4;">
+                        <strong>Interview Summary:</strong><br>
+                        {{ activity.summary|linebreaks }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-size: 0.875rem;">No recent call activity.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Section 4: Scheduled Appointments -->
+        <div class="card">
+            <h2>Scheduled Interviews</h2>
+            <div class="interview-list">
+                {% for appt in upcoming_interviews %}
+                <div class="list-item">
+                    <div>
+                        <div style="font-weight: 600;">{{ appt.lead.name }}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">{{ appt.lead.candidate.extracted_skills }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="color: var(--primary); font-weight: 700;">{{ appt.scheduled_time|date:"d M" }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ appt.scheduled_time|date:"H:i" }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-size: 0.875rem;">No interviews scheduled yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
